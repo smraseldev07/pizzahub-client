@@ -8,7 +8,35 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# aidcircle-client
+# PizzaHub (supersedes the AidCircle notes below)
+
+This client is now the **PizzaHub** frontend. Full
+current documentation: `../PROJECT_CONTEXT.md`. Key facts that override
+the legacy notes below:
+
+- **No Next.js API routes.** Better Auth runs on the Express server
+  (`pizzahub-server`, port 8000) at `/api/auth`; `lib/auth-client.ts`
+  points at `NEXT_PUBLIC_API_URL`. The old `app/api/auth/[...all]/route.ts`
+  and `lib/auth.ts` were deleted, along with the legacy event pages
+  (`/events`, `/create-event`, `/manage-event`, `/joined-events`) and the
+  old homepage components.
+- Client `.env` holds **only** `NEXT_PUBLIC_API_URL` and
+  `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`. All secrets (Mongo, Better Auth,
+  Stripe secret, ImgBB) live in `pizzahub-server/.env`.
+- API calls go through `lib/api.ts` (`apiFetch`): it gets a Better Auth JWT
+  via `authClient.token()` and sends it as `Bearer` to Express, which
+  verifies it against its own JWKS and reads role/premium from MongoDB.
+- Routes: `/`, `/browse`, `/products/[id]`, `/login`, `/signup`,
+  `/payment-success`, `/payment-cancel`, `/dashboard` (role-based shell in
+  `components/dashboard-shell.tsx`, dynamic `[section]` route).
+  `proxy.ts` gates `/dashboard/:path*` by session-cookie presence only.
+- Theme storage key is still `aidcircle:theme`; brand primary is now red.
+
+The sections below describe the removed AidCircle events app and are kept
+only as historical reference for the legacy server endpoints
+(`/events`, `/joined`, `/manage-event/*` still exist in Express).
+
+# aidcircle-client (legacy)
 
 Next.js 16 app (App Router) with two data sources: a separate dev backend at hardcoded `http://localhost:8000` (events) and better-auth backed by MongoDB Atlas. The shadcn UI kit is vendored under `components/ui`.
 

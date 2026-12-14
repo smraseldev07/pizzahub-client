@@ -1,19 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
 
-export async function proxy(request: NextRequest) {
-    const session = await auth.api.getSession({
-        headers: await headers()
-    })
+/**
+ * Next 16 middleware equivalent. Auth itself lives on the Express server;
+ * the dashboard pages also verify the session client-side (and every API
+ * call is verified server-side). Here we only do a cheap cookie-presence
+ * gate so signed-out visitors get redirected before rendering.
+ */
+export function proxy(request: NextRequest) {
+  const hasSessionCookie =
+    request.cookies.has("better-auth.session_token") ||
+    request.cookies.has("__Secure-better-auth.session_token");
 
-    if(!session) {
-        return NextResponse.redirect(new URL("/login", request.url));
-    }
-
-    return NextResponse.next();
+  if (!hasSessionCookie) {
+    return NextResponse.redirect(new URL("/login", request.url));
+  }
+  return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/create-event", "/joined-events", "/events/:path"], // Specify the routes the middleware applies to
+  matcher: ["/dashboard/:path*"],
 };
