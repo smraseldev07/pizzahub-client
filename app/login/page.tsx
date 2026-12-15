@@ -30,6 +30,7 @@ export default function LoginPage() {
       const { error } = await authClient.signIn.email({
         email: email.trim(),
         password,
+        callbackURL:'/dashboard'
       });
       if (error) {
         setSubmitError(error.message ?? "Could not sign in. Try again.");
