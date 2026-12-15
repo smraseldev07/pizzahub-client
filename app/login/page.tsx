@@ -36,7 +36,8 @@ export default function LoginPage() {
         return;
       }
       toast("Welcome back. You are signed in.");
-      router.push("/dashboard");
+      // router.push("/dashboard");
+      window.location.href='/dashboard'
       router.refresh();
     } catch (e) {
       setSubmitError(
