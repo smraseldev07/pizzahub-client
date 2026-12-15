@@ -1,24 +1,32 @@
 "use client";
 
 import React from "react";
-import { authClient } from "@/lib/auth-client";
+import { authClient, describeAuthNetworkError } from "@/lib/auth-client";
 
 export function GoogleButton({ onError }: { onError: (message: string) => void }) {
   const [busy, setBusy] = React.useState(false);
 
   async function handleGoogle() {
     setBusy(true);
-    const { error } = await authClient.signIn.social({
-      provider: "google",
-      callbackURL: "/dashboard",
-    });
-    setBusy(false);
-    if (error) {
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/dashboard",
+      });
+      if (error) {
+        onError(
+          error.message?.includes("not configured") || error.status === 404
+            ? "Google sign-in is not configured on the server yet (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET)."
+            : (error.message ?? "Google sign-in failed. Please try again.")
+        );
+      }
+    } catch (e) {
       onError(
-        error.message?.includes("not configured") || error.status === 404
-          ? "Google sign-in is not configured on the server yet (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET)."
-          : (error.message ?? "Google sign-in failed. Please try again.")
+        describeAuthNetworkError(e) ??
+          (e instanceof Error ? e.message : "Google sign-in failed. Please try again.")
       );
+    } finally {
+      setBusy(false);
     }
   }
 

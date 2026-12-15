@@ -17,7 +17,7 @@ import {
   Trash2,
   User,
 } from "lucide-react";
-import { authClient } from "@/lib/auth-client";
+import { authClient, describeAuthNetworkError } from "@/lib/auth-client";
 import { apiFetch, ApiError } from "@/lib/api";
 import { GoogleButton } from "@/components/google-button";
 import { useToast } from "@/components/toaster";
@@ -117,7 +117,10 @@ export default function SignupPage() {
       router.push("/dashboard");
       router.refresh();
     } catch (e) {
-      setSubmitError(e instanceof Error ? e.message : "Something went wrong. Try again.");
+      setSubmitError(
+        describeAuthNetworkError(e) ??
+          (e instanceof Error ? e.message : "Something went wrong. Try again.")
+      );
     } finally {
       setIsSubmitting(false);
     }

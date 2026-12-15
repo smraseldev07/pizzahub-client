@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, Lock, Mail, Pizza } from "lucide-react";
-import { authClient } from "@/lib/auth-client";
+import { authClient, describeAuthNetworkError } from "@/lib/auth-client";
 import { GoogleButton } from "@/components/google-button";
 import { useToast } from "@/components/toaster";
 
@@ -24,18 +24,28 @@ export default function LoginPage() {
     event.preventDefault();
     setSubmitError("");
     setIsSubmitting(true);
-    const { error } = await authClient.signIn.email({
-      email: email.trim(),
-      password,
-    });
-    setIsSubmitting(false);
-    if (error) {
-      setSubmitError(error.message ?? "Could not sign in. Try again.");
-      return;
+    try {
+      // signIn.email returns `{ error }` for HTTP failures (wrong password),
+      // but throws "Failed to fetch" when the backend is unreachable.
+      const { error } = await authClient.signIn.email({
+        email: email.trim(),
+        password,
+      });
+      if (error) {
+        setSubmitError(error.message ?? "Could not sign in. Try again.");
+        return;
+      }
+      toast("Welcome back. You are signed in.");
+      router.push("/dashboard");
+      router.refresh();
+    } catch (e) {
+      setSubmitError(
+        describeAuthNetworkError(e) ??
+          (e instanceof Error ? e.message : "Could not sign in. Try again.")
+      );
+    } finally {
+      setIsSubmitting(false);
     }
-    toast("Welcome back. You are signed in.");
-    router.push("/dashboard");
-    router.refresh();
   }
 
   return (
