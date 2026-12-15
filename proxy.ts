@@ -7,13 +7,14 @@ import { NextRequest, NextResponse } from "next/server";
  * gate so signed-out visitors get redirected before rendering.
  */
 export function proxy(request: NextRequest) {
-  const hasSessionCookie =
-    request.cookies.has("better-auth.session_token") ||
-    request.cookies.has("__Secure-better-auth.session_token");
+  // const hasSessionCookie =
+  //   request.cookies.has("better-auth.session_token") ||
+  //   request.cookies.has("__Secure-better-auth.session_token");
 
-  if (!hasSessionCookie) {
-    return NextResponse.redirect(new URL("/login", request.url));
-  }
+  // if (!hasSessionCookie) {
+  //   return NextResponse.redirect(new URL("/login", request.url));
+  // }
+
   return NextResponse.next();
 }
 
